@@ -146,6 +146,18 @@ def conditional_corrcoeff(
 
     Returns: Average conditional correlation matrix of shape either `(num_dim, num_dim)`
     or `(len(subset), len(subset))` if `subset` was specified.
+
+    Example:
+        >>> import torch
+        >>> from sbi.analysis import conditional_corrcoeff
+        >>> posterior.set_default_x(x_o)
+        >>> # Values to fix the other parameters to, e.g. a posterior sample.
+        >>> condition = posterior.sample((1,))
+        >>> corr = conditional_corrcoeff(
+        ...     density=posterior,
+        ...     limits=torch.tensor([[-3.0, 3.0]] * 3),  # one row per parameter
+        ...     condition=condition,
+        ... )
     """
 
     device = getattr(density, "_device", None) or infer_tensor_device(density) or "cpu"
@@ -306,6 +318,27 @@ def conditional_potential(
     Returns:
         A conditioned potential function, conditioned parameter transformation, and
         a marginalised prior.
+
+    Example:
+        >>> import torch
+        >>> from sbi.analysis import conditional_potential
+        >>> from sbi.inference import MCMCPosterior, posterior_estimator_based_potential
+        >>> potential_fn, theta_transform = posterior_estimator_based_potential(
+        ...     posterior_estimator, prior=prior
+        ... )
+        >>> # Fix the last parameter to 0.2 and sample the first two. The entries of
+        >>> # `condition` at `dims_to_sample` are ignored.
+        >>> conditioned_fn, restricted_tf, restricted_prior = conditional_potential(
+        ...     potential_fn,
+        ...     theta_transform,
+        ...     prior,
+        ...     condition=torch.tensor([0.0, 0.0, 0.2]),
+        ...     dims_to_sample=[0, 1],
+        ... )
+        >>> conditional_posterior = MCMCPosterior(
+        ...     conditioned_fn, theta_transform=restricted_tf, proposal=restricted_prior
+        ... ).set_default_x(x_o)
+        >>> samples = conditional_posterior.sample((100,))  # shape (100, 2)
     """
 
     restricted_tf = RestrictedTransformForConditional(
