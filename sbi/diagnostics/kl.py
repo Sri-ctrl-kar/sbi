@@ -61,6 +61,11 @@ def kl_divergence_mc(
             `VectorFieldPosterior` `p` samples with the SDE and no `p_samples` are
             given, if fewer than two samples are used, or if a sample of `p` is
             outside the support of `q`, which makes the divergence infinite.
+
+    Example:
+        >>> from sbi.diagnostics import kl_divergence_mc
+        >>> # How far the posterior at x_o moved away from the prior, in nats.
+        >>> kl, kl_std_error = kl_divergence_mc(posterior, prior, x=x_o)
     """
     for name, dist in (("p", p), ("q", q)):
         if not isinstance(dist, _NORMALIZED):

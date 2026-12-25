@@ -258,6 +258,15 @@ def get_nltp(thetas: Tensor, xs: Tensor, posterior: NeuralPosterior) -> Tensor:
 
     Returns:
         nltp: Negative log probs of true parameters under approximate posteriors.
+
+    Example:
+        >>> from sbi.diagnostics import get_nltp
+        >>> thetas = prior.sample((200,))  # new simulations, not the training data
+        >>> xs = simulator(thetas)
+        >>> nltp = get_nltp(thetas, xs, posterior)
+        >>> # NaN rows had no posterior draw inside the prior: drop and count them.
+        >>> is_nan = nltp.isnan()
+        >>> mean_nltp = nltp[~is_nan].mean()  # lower is better
     """
     nltp = torch.zeros(thetas.shape[0])
     unnormalized_log_prob = not isinstance(
